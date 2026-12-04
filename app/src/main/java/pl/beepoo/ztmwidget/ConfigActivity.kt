@@ -194,14 +194,16 @@ class ConfigActivity : ComponentActivity() {
 
     private fun markdownMessage(message: String): CharSequence {
         val result = SpannableStringBuilder()
-        val pattern = Regex("""\[[^\]]+\]\((https?://[^)\s]+)\)""")
+        val pattern = Regex("""\[([^\]]+)\]\((https?://[^)\s]+)\)|(https?://[^\s)]+)""")
         var cursor = 0
         pattern.findAll(message).forEach { match ->
             result.append(message.substring(cursor, match.range.first))
+            val label = match.groupValues[1].ifEmpty { match.groupValues[3] }
+            val url = match.groupValues[2].ifEmpty { match.groupValues[3] }
             val start = result.length
-            result.append(match.groupValues[1])
+            result.append(label)
             result.setSpan(
-                URLSpan(match.groupValues[2]),
+                URLSpan(url),
                 start,
                 result.length,
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
