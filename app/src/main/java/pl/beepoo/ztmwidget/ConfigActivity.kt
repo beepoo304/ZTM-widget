@@ -171,24 +171,107 @@ class ConfigActivity : ComponentActivity() {
     }
 
     private fun showBlockedScreen(gate: AppGate.Blocked) {
+        val background = 0xFF101820.toInt()
+        val surface = 0xFF192633.toInt()
+        val accent = 0xFF58B8F4.toInt()
+        val primary = 0xFFF2F6FA.toInt()
+        val muted = 0xFFA8B8C6.toInt()
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(0xFF111315.toInt())
-            setPadding(px(24), px(36), px(24), px(24))
+            gravity = Gravity.CENTER
+            setBackgroundColor(background)
+            setPadding(px(24), px(32), px(24), px(32))
         }
-        root.addView(TextView(this).apply {
-            text = gate.title
-            textSize = 23f
-            setTextColor(Color.WHITE)
-            paint.isFakeBoldText = true
+
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(px(24), px(30), px(24), px(26))
+            background = GradientDrawable().apply {
+                setColor(surface)
+                cornerRadius = px(22).toFloat()
+                setStroke(px(1), 0xFF2B4051.toInt())
+            }
+            elevation = px(8).toFloat()
+        }
+
+        val icon = TextView(this).apply {
+            text = "↻"
+            textSize = 38f
+            gravity = Gravity.CENTER
+            setTextColor(accent)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(0xFF203C50.toInt())
+            }
+        }
+        card.addView(icon, LinearLayout.LayoutParams(px(82), px(82)).apply {
+            bottomMargin = px(24)
         })
-        root.addView(TextView(this).apply {
-            text = markdownMessage(gate.message)
-            textSize = 16f
-            setTextColor(0xFFE2E5E3.toInt())
-            movementMethod = LinkMovementMethod.getInstance()
+
+        card.addView(TextView(this).apply {
+            text = "ZTM WIDGET"
+            textSize = 12f
+            letterSpacing = 0.18f
+            setTextColor(accent)
+            paint.isFakeBoldText = true
+            gravity = Gravity.CENTER
+        })
+
+        card.addView(TextView(this).apply {
+            text = gate.title.uppercase()
+            textSize = 23f
+            setTextColor(primary)
+            paint.isFakeBoldText = true
+            gravity = Gravity.CENTER
+            setPadding(0, px(10), 0, px(12))
+        })
+
+        val linkPattern = Regex("""\\[([^\\]]+)\\]\\((https?://[^)\\s]+)\\)|(https?://[^\\s)]+)""")
+        val link = linkPattern.find(gate.message)
+        val downloadUrl = link?.groupValues?.get(2)?.ifEmpty { link.groupValues[3] }
+        val cleanMessage = linkPattern.replace(gate.message) { match ->
+            match.groupValues[1].ifEmpty { match.groupValues[3] }
+        }.trim()
+
+        card.addView(TextView(this).apply {
+            text = cleanMessage.ifBlank { "Zainstalowana wersja aplikacji nie jest już obsługiwana. Pobierz aktualną wersję, aby dalej korzystać z widgetu." }
+            textSize = 15f
+            setTextColor(muted)
+            gravity = Gravity.CENTER
+            setLineSpacing(px(4).toFloat(), 1f)
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            bottomMargin = px(24)
+        })
+
+        if (downloadUrl != null) {
+            card.addView(Button(this).apply {
+                text = "POBIERZ APK"
+                textSize = 15f
+                isAllCaps = false
+                paint.isFakeBoldText = true
+                setTextColor(0xFF10202B.toInt())
+                background = GradientDrawable().apply {
+                    setColor(accent)
+                    cornerRadius = px(14).toFloat()
+                }
+                setPadding(px(24), px(13), px(24), px(13))
+                setOnClickListener {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl)))
+                }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(54)))
+        }
+
+        card.addView(TextView(this).apply {
+            text = "Po aktualizacji uruchom aplikację ponownie."
+            textSize = 12f
+            setTextColor(0xFF8295A4.toInt())
+            gravity = Gravity.CENTER
             setPadding(0, px(18), 0, 0)
         })
+
+        root.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         setContentView(root)
     }
 
