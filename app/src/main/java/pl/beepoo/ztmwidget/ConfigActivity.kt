@@ -228,7 +228,7 @@ class ConfigActivity : ComponentActivity() {
             setPadding(0, px(10), 0, px(12))
         })
 
-        val linkPattern = Regex("""\\[([^\\]]+)\\]\\((https?://[^)\\s]+)\\)|(https?://[^\\s)]+)""")
+        val linkPattern = Regex("""\[([^\]]+)\]\((https?://[^)\s]+)\)|(https?://[^\s)]+)""")
         val link = linkPattern.find(gate.message)
         val downloadUrl = link?.groupValues?.get(2)?.ifEmpty { link.groupValues[3] }
         val cleanMessage = linkPattern.replace(gate.message) { match ->
