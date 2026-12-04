@@ -95,8 +95,19 @@ class BoardService : Service() {
 
     private suspend fun runLoop() {
         val power = getSystemService(PowerManager::class.java)
+        val statusChecker = AppStatusChecker(this)
+        var lastStatusCheckAt = 0L
         while (scope.isActive) {
             val now = System.currentTimeMillis()
+            if (now - lastStatusCheckAt >= STATUS_CHECK_MS) {
+                val gate = statusChecker.check()
+                lastStatusCheckAt = System.currentTimeMillis()
+                if (gate is AppGate.Blocked) {
+                    Widgets.renderAll(this)
+                    stopSelf()
+                    return
+                }
+            }
             val isInteractive = power?.isInteractive != false
             val prefs = Prefs(this)
             val ids = Widgets.ids(this)
@@ -186,6 +197,7 @@ class BoardService : Service() {
         private const val CHANNEL = "board"
         private const val NOTIFICATION_ID = 3001
         private const val FETCH_MS = 20_000L
+        private const val STATUS_CHECK_MS = 5 * 60_000L
         private const val RETRY_MS = 5_000L
         private const val MANUAL_MS = 5 * 60_000L
         private val FRAME_MS = (1_000f / LedRenderer.SCROLL_DOTS_PER_S).toLong()
