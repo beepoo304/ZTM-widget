@@ -9,8 +9,8 @@ android {
         applicationId = "pl.beepoo.ztmwidget"
         minSdk = 26
         targetSdk = 35
-        versionCode = 13
-        versionName = "1.0.7"
+        versionCode = 14
+        versionName = "1.0.8"
     }
     // Stały klucz (w repo), żeby każde APK z GitHub Actions instalowało się jako aktualizacja poprzedniego.
     signingConfigs {
