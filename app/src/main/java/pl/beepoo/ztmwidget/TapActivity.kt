@@ -3,6 +3,7 @@ package pl.beepoo.ztmwidget
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
@@ -17,6 +18,22 @@ class TapActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val id = intent?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0) ?: 0
+        val gate = AppStatusChecker(this).cachedGate()
+        if (gate is AppGate.Blocked) {
+            val markdownUrl = Regex("""\\[[^\\]]+]\\((https?://[^)\\s]+)\\)""")
+                .find(gate.message)?.groupValues?.get(1)
+            val plainUrl = Regex("""https?://[^\\s)]+""").find(gate.message)?.value
+            val url = markdownUrl ?: plainUrl
+            if (url != null) {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            } else {
+                startActivity(Intent(this, ConfigActivity::class.java))
+            }
+            finish()
+            overridePendingTransition(0, 0)
+            return
+        }
+
         val now = SystemClock.elapsedRealtime()
         if (id == lastId && now - lastTap < DOUBLE_MS) {
             lastTap = 0L
