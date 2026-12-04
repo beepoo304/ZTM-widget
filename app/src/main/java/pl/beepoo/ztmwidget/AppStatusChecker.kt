@@ -73,7 +73,7 @@ class AppStatusChecker(context: Context) {
 
     companion object {
         const val STATUS_URL =
-            "https://raw.githubusercontent.com/beepoo304/ZTM_REMOTE_CONFIG/main/status.json"
+            "https://raw.githubusercontent.com/beepoo304/ZTM-widget_remote/main/status.json"
         const val MAX_OFFLINE_DAYS = 14L
 
         private const val DAY_MS = 24L * 60L * 60L * 1_000L
