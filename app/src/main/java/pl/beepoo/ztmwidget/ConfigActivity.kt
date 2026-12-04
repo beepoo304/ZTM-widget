@@ -36,6 +36,7 @@ import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -125,7 +126,7 @@ class ConfigActivity : ComponentActivity() {
         root.addView(web, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         root.addView(TextView(this).apply {
-            text = "github.com/beepoo304/ZTM-widget · v$appVersion · dane: SDIP ZTM"
+            text = "github.com/beepoo304/ZTM-widget · v$appVersion ($appVersionCode) · dane: SDIP ZTM"
             textSize = 10f
             setTextColor(0xFF7C8582.toInt())
             gravity = Gravity.CENTER
@@ -394,6 +395,11 @@ class ConfigActivity : ComponentActivity() {
     /** Wersja z build.gradle – bez ręcznego wpisywania w tekstach. */
     private val appVersion: String
         get() = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "?"
+
+    private val appVersionCode: Long
+        get() = runCatching {
+            PackageInfoCompat.getLongVersionCode(packageManager.getPackageInfo(packageName, 0))
+        }.getOrDefault(0L)
 
     /** Poprzednia awaria (zapisana przez [App]) – do skopiowania i wysłania. */
     private fun showLastCrash() {
@@ -693,7 +699,7 @@ class ConfigActivity : ComponentActivity() {
 
         box.addView(View(this).apply { setBackgroundColor(line) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(1)).apply { topMargin = px(14) })
         box.addView(TextView(this).apply {
-            text = "ZTM Widget v$appVersion\ngithub.com/beepoo304/ZTM-widget"
+            text = "ZTM Widget v$appVersion ($appVersionCode)\ngithub.com/beepoo304/ZTM-widget"
             textSize = 12f
             setTextColor(dim)
             gravity = Gravity.CENTER
