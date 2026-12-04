@@ -74,7 +74,7 @@ object Widgets {
     fun screenFor(ctx: Context, widgetId: Int, now: Long): Screen {
         val gate = AppStatusChecker(ctx).cachedGate()
         if (gate is AppGate.Blocked) {
-            val displayMessage = Regex("""\\[([^\\]]+)]\\(https?://[^)]+\\)""")
+            val displayMessage = Regex("""\[([^]]+)]((https?://[^)]+))""")
                 .replace(gate.message) { it.groupValues[1] }
             return Screen.Message(gate.title, displayMessage)
         }
