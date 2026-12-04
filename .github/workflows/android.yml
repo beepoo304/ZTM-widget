@@ -23,13 +23,13 @@ jobs:
       - name: Name APK
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk dist/ZTMWidget.apk
+          cp app/build/outputs/apk/release/app-release.apk dist/ZTM-widget.apk
       - uses: actions/upload-artifact@v5
         with:
           name: ztm-widget-apk
           path: dist/*.apk
           if-no-files-found: error
-      # Stały link do najnowszego APK: Releases -> "latest" -> ZTMWidget.apk
+      # Stały link do najnowszego APK: Releases -> "latest" -> ZTM-widget.apk
       - name: Publish APK to GitHub Release
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
