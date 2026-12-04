@@ -20,7 +20,7 @@ class TapActivity : Activity() {
         val id = intent?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0) ?: 0
         val gate = AppStatusChecker(this).cachedGate()
         if (gate is AppGate.Blocked) {
-            val markdownUrl = Regex("""\[[^]]+]((https?://[^)s]+))""")
+            val markdownUrl = Regex("""\[[^\]]+\]\((https?://[^)\s]+)\)""")
                 .find(gate.message)?.groupValues?.get(1)
             val plainUrl = Regex("""https?://[^s)]+""").find(gate.message)?.value
             val url = markdownUrl ?: plainUrl
