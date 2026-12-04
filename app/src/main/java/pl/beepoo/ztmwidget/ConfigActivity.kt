@@ -194,7 +194,7 @@ class ConfigActivity : ComponentActivity() {
 
     private fun markdownMessage(message: String): CharSequence {
         val result = SpannableStringBuilder()
-        val pattern = Regex("""\\[([^\\]]+)]\\((https?://[^)\\s]+)\\)""")
+        val pattern = Regex("""\[([^]]+)]((https?://[^)s]+))""")
         var cursor = 0
         pattern.findAll(message).forEach { match ->
             result.append(message.substring(cursor, match.range.first))
