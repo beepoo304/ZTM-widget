@@ -638,7 +638,7 @@ class ConfigActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        web.destroy()
+        if (::web.isInitialized) web.destroy()
         super.onDestroy()
     }
 
