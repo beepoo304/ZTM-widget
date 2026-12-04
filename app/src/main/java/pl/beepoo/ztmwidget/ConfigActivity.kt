@@ -62,11 +62,6 @@ class ConfigActivity : ComponentActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val cachedGate = AppStatusChecker(this).cachedGate()
-        if (cachedGate is AppGate.Blocked) {
-            showBlockedScreen(cachedGate)
-            return
-        }
         prefs = Prefs(this)
         widgetId = intent?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
             ?: AppWidgetManager.INVALID_APPWIDGET_ID
