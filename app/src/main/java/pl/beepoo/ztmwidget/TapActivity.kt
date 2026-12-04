@@ -22,7 +22,7 @@ class TapActivity : Activity() {
         if (gate is AppGate.Blocked) {
             val markdownUrl = Regex("""\[[^\]]+\]\((https?://[^)\s]+)\)""")
                 .find(gate.message)?.groupValues?.get(1)
-            val plainUrl = Regex("""https?://[^s)]+""").find(gate.message)?.value
+            val plainUrl = Regex("""https?://[^\s)]+""").find(gate.message)?.value
             val url = markdownUrl ?: plainUrl
             if (url != null) {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
