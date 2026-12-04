@@ -15,6 +15,10 @@ import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.method.LinkMovementMethod
+import android.text.style.URLSpan
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -58,6 +62,11 @@ class ConfigActivity : ComponentActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val cachedGate = AppStatusChecker(this).cachedGate()
+        if (cachedGate is AppGate.Blocked) {
+            showBlockedScreen(cachedGate)
+            return
+        }
         prefs = Prefs(this)
         widgetId = intent?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
             ?: AppWidgetManager.INVALID_APPWIDGET_ID
@@ -151,6 +160,56 @@ class ConfigActivity : ComponentActivity() {
                 search.hint = "Brak połączenia z ZTM – spróbuj ponownie"
             }
         }
+
+        lifecycleScope.launch {
+            val gate = AppStatusChecker(this@ConfigActivity).check()
+            if (gate is AppGate.Blocked && !isFinishing) {
+                web.stopLoading()
+                showBlockedScreen(gate)
+            }
+        }
+    }
+
+    private fun showBlockedScreen(gate: AppGate.Blocked) {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(0xFF111315.toInt())
+            setPadding(px(24), px(36), px(24), px(24))
+        }
+        root.addView(TextView(this).apply {
+            text = gate.title
+            textSize = 23f
+            setTextColor(Color.WHITE)
+            paint.isFakeBoldText = true
+        })
+        root.addView(TextView(this).apply {
+            text = markdownMessage(gate.message)
+            textSize = 16f
+            setTextColor(0xFFE2E5E3.toInt())
+            movementMethod = LinkMovementMethod.getInstance()
+            setPadding(0, px(18), 0, 0)
+        })
+        setContentView(root)
+    }
+
+    private fun markdownMessage(message: String): CharSequence {
+        val result = SpannableStringBuilder()
+        val pattern = Regex("""\\[([^\\]]+)]\\((https?://[^)\\s]+)\\)""")
+        var cursor = 0
+        pattern.findAll(message).forEach { match ->
+            result.append(message.substring(cursor, match.range.first))
+            val start = result.length
+            result.append(match.groupValues[1])
+            result.setSpan(
+                URLSpan(match.groupValues[2]),
+                start,
+                result.length,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            cursor = match.range.last + 1
+        }
+        result.append(message.substring(cursor))
+        return result
     }
 
     /** Mapka startuje na przystanku, który widget już pokazuje. */
