@@ -188,11 +188,11 @@ class ConfigActivity : ComponentActivity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(px(24), px(30), px(24), px(26))
-            background = GradientDrawable().apply {
+            setBackground(GradientDrawable().apply {
                 setColor(surface)
                 cornerRadius = px(22).toFloat()
                 setStroke(px(1), 0xFF2B4051.toInt())
-            }
+            })
             elevation = px(8).toFloat()
         }
 
@@ -201,10 +201,10 @@ class ConfigActivity : ComponentActivity() {
             textSize = 38f
             gravity = Gravity.CENTER
             setTextColor(accent)
-            background = GradientDrawable().apply {
+            setBackground(GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(0xFF203C50.toInt())
-            }
+            })
         }
         card.addView(icon, LinearLayout.LayoutParams(px(82), px(82)).apply {
             bottomMargin = px(24)
@@ -252,10 +252,10 @@ class ConfigActivity : ComponentActivity() {
                 isAllCaps = false
                 paint.isFakeBoldText = true
                 setTextColor(0xFF10202B.toInt())
-                background = GradientDrawable().apply {
+                setBackground(GradientDrawable().apply {
                     setColor(accent)
                     cornerRadius = px(14).toFloat()
-                }
+                })
                 setPadding(px(24), px(13), px(24), px(13))
                 setOnClickListener {
                     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl)))
