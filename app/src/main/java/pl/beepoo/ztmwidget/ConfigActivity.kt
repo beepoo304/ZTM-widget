@@ -175,8 +175,22 @@ class ConfigActivity : ComponentActivity() {
             if (gate is AppGate.Blocked && !isFinishing) {
                 web.stopLoading()
                 showBlockedScreen(gate)
+            } else {
+                val upd = UpdateChecker.check(applicationContext)
+                if (upd?.available == true && !isFinishing) showUpdateDialog(upd)
             }
         }
+    }
+
+    private fun showUpdateDialog(upd: UpdateChecker.Update) {
+        AlertDialog.Builder(this)
+            .setTitle("Dostępna aktualizacja")
+            .setMessage("Jest nowsza wersja widgetu (${upd.name}). Pobrać APK?")
+            .setPositiveButton("Pobierz APK") { _, _ ->
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(UpdateChecker.APK_URL)))
+            }
+            .setNegativeButton("Później", null)
+            .show()
     }
 
     private fun showBlockedScreen(gate: AppGate.Blocked) {

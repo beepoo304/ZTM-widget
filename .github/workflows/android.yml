@@ -36,8 +36,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG=build-${{ github.run_number }}
-          NOTES="Commit ${GITHUB_SHA::7}: $(git log -1 --pretty=%s)"
-          gh release create "$TAG" dist/*.apk --title "ZTM Widget build ${{ github.run_number }}" --notes "$NOTES" --target "$GITHUB_SHA" --latest
+          VC=$(grep -oE 'versionCode = [0-9]+' app/build.gradle.kts | grep -oE '[0-9]+' | head -1)
+          NOTES="versionCode=$VC"$'\n'"Commit ${GITHUB_SHA::7}: $(git log -1 --pretty=%s)"
+          gh release create "$TAG" dist/*.apk --title "ZTM Widget build ${{ github.run_number }} (versionCode=$VC)" --notes "$NOTES" --target "$GITHUB_SHA" --latest
       - uses: actions/upload-artifact@v5
         if: always()
         with:
