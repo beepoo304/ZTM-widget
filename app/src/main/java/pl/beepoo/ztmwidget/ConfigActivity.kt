@@ -70,6 +70,19 @@ class ConfigActivity : ComponentActivity() {
         if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID)
             setResult(Activity.RESULT_CANCELED, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
 
+        val statusChecker = AppStatusChecker(this)
+        val cachedGate = statusChecker.cachedGate()
+        if (cachedGate is AppGate.Blocked) {
+            showBlockedScreen(cachedGate)
+            lifecycleScope.launch {
+                val gate = statusChecker.check()
+                if (!isFinishing) {
+                    if (gate is AppGate.Blocked) showBlockedScreen(gate) else recreate()
+                }
+            }
+            return
+        }
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(0xFF111315.toInt())
@@ -158,7 +171,7 @@ class ConfigActivity : ComponentActivity() {
         }
 
         lifecycleScope.launch {
-            val gate = AppStatusChecker(this@ConfigActivity).check()
+            val gate = statusChecker.check()
             if (gate is AppGate.Blocked && !isFinishing) {
                 web.stopLoading()
                 showBlockedScreen(gate)
@@ -258,6 +271,29 @@ class ConfigActivity : ComponentActivity() {
                 }
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(54)))
         }
+
+        card.addView(Button(this).apply {
+            text = "SPRAWDŹ PONOWNIE"
+            textSize = 14f
+            isAllCaps = false
+            setTextColor(primary)
+            setBackground(GradientDrawable().apply {
+                setColor(0xFF294052.toInt())
+                cornerRadius = px(14).toFloat()
+                setStroke(px(1), 0xFF42647A.toInt())
+            })
+            setOnClickListener {
+                isEnabled = false
+                text = "Sprawdzanie…"
+                lifecycleScope.launch {
+                    val result = AppStatusChecker(this@ConfigActivity).check()
+                    if (isFinishing) return@launch
+                    if (result is AppGate.Blocked) showBlockedScreen(result) else recreate()
+                }
+            }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(50)).apply {
+            topMargin = px(12)
+        })
 
         card.addView(TextView(this).apply {
             text = "Po aktualizacji uruchom aplikację ponownie."
